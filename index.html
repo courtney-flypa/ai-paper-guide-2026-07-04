@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>近幾天 AI 論文導讀</title>
+  <meta name="description" content="2026 年 7 月初 arXiv cs.AI 新論文的好理解導讀，聚焦 LLM Agent、安全監控、長上下文記憶、評測與治理。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232563eb'/%3E%3Cpath d='M18 22h28v6H18zm0 14h20v6H18z' fill='white'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172026;
+      --muted: #63707a;
+      --paper: #fffdf8;
+      --panel: #ffffff;
+      --line: #dfe5e8;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --green: #2f855a;
+      --amber: #b45309;
+      --rose: #be123c;
+      --violet: #6d28d9;
+      --shadow: 0 18px 45px rgba(23, 32, 38, 0.08);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration-thickness: 0.09em;
+      text-underline-offset: 0.22em;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(16px, 4vw, 44px);
+      border-bottom: 1px solid rgba(223, 229, 232, 0.82);
+      background: rgba(255, 253, 248, 0.92);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      border-radius: 7px;
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(15, 118, 110, 0.88)),
+        #2563eb;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.2);
+      position: relative;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+    }
+
+    .brand-mark::before {
+      width: 18px;
+      height: 3px;
+      left: 8px;
+      top: 11px;
+    }
+
+    .brand-mark::after {
+      width: 12px;
+      height: 3px;
+      left: 8px;
+      top: 19px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
+    }
+
+    .nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      color: #40505c;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav a:hover {
+      background: #edf4f7;
+      color: var(--ink);
+    }
+
+    main {
+      overflow: hidden;
+    }
+
+    section {
+      padding: clamp(40px, 8vw, 86px) clamp(16px, 4vw, 44px);
+    }
+
+    .wrap {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .intro {
+      min-height: calc(100vh - 60px);
+      display: grid;
+      align-items: center;
+      padding-top: clamp(30px, 5vw, 60px);
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.07), transparent 26%),
+        radial-gradient(circle at 94% 26%, rgba(15, 118, 110, 0.08), transparent 27%),
+        linear-gradient(180deg, #fffdf8 0%, #f6fbfb 100%);
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.94fr) minmax(360px, 1.06fr);
+      gap: clamp(26px, 5vw, 60px);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--teal);
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--teal);
+      box-shadow: 0 0 0 6px rgba(15, 118, 110, 0.1);
+    }
+
+    h1 {
+      max-width: 820px;
+      margin: 0;
+      font-size: clamp(2.35rem, 6vw, 5.2rem);
+      line-height: 1.03;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 680px;
+      margin: 22px 0 0;
+      color: #465763;
+      font-size: clamp(1.04rem, 2.2vw, 1.26rem);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 6px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      color: #3d4c56;
+      font-size: 0.92rem;
+      font-weight: 750;
+    }
+
+    .thesis {
+      margin-top: 28px;
+      padding: 18px 20px;
+      border-left: 5px solid var(--blue);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 10px 30px rgba(23, 32, 38, 0.05);
+    }
+
+    .thesis strong {
+      color: var(--blue);
+    }
+
+    .visual-panel {
+      border: 1px solid rgba(223, 229, 232, 0.9);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .visual-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .visual-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .visual-head span {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .system-map {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #f8fbfc;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+    }
+
+    .stat {
+      padding: 15px 16px;
+      border-right: 1px solid var(--line);
+    }
+
+    .stat:last-child {
+      border-right: 0;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 1.45rem;
+      line-height: 1.2;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .section-title {
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(260px, 0.28fr);
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 26px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: clamp(1.75rem, 3.4vw, 3rem);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .section-title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .theme-card {
+      min-height: 200px;
+      padding: 18px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 10px 30px rgba(23, 32, 38, 0.05);
+    }
+
+    .theme-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .theme-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .theme-card p {
+      margin: 0;
+      color: #51606a;
+      font-size: 0.94rem;
+    }
+
+    .theme-security .theme-icon { background: var(--rose); }
+    .theme-memory .theme-icon { background: var(--blue); }
+    .theme-eval .theme-icon { background: var(--amber); }
+    .theme-reason .theme-icon { background: var(--violet); }
+    .theme-gov .theme-icon { background: var(--teal); }
+
+    .guide-band {
+      background: #edf7f4;
+      border-top: 1px solid #d1e6df;
+      border-bottom: 1px solid #d1e6df;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .flow-step {
+      position: relative;
+      min-height: 150px;
+      padding: 18px 16px;
+      border: 1px solid #c9ddd6;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .flow-step::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -10px;
+      width: 10px;
+      height: 2px;
+      background: #8ab7a9;
+    }
+
+    .flow-step:last-child::after {
+      display: none;
+    }
+
+    .flow-step b {
+      display: block;
+      color: var(--teal);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .flow-step h3 {
+      margin: 0 0 7px;
+      font-size: 1.03rem;
+      line-height: 1.25;
+    }
+
+    .flow-step p {
+      margin: 0;
+      color: #51606a;
+      font-size: 0.92rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      min-height: 38px;
+      padding: 7px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #ffffff;
+      color: #40505c;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .filter-btn:hover {
+      border-color: #b5c0c7;
+      background: #f7fafb;
+    }
+
+    .filter-btn.is-active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .paper-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .paper-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 370px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(23, 32, 38, 0.05);
+      overflow: hidden;
+    }
+
+    .paper-top {
+      padding: 15px 16px 0;
+    }
+
+    .paper-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 850;
+    }
+
+    .paper-badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .paper-card[data-theme="安全監控"] .paper-badge { color: var(--rose); }
+    .paper-card[data-theme="長上下文與記憶"] .paper-badge { color: var(--blue); }
+    .paper-card[data-theme="Agent 評測"] .paper-badge { color: var(--amber); }
+    .paper-card[data-theme="推理與解題"] .paper-badge { color: var(--violet); }
+    .paper-card[data-theme="治理與審計"] .paper-badge { color: var(--teal); }
+
+    .paper-card h3 {
+      margin: 0;
+      font-size: 1.18rem;
+      line-height: 1.28;
+      letter-spacing: 0;
+    }
+
+    .paper-body {
+      display: grid;
+      gap: 11px;
+      padding: 14px 16px 16px;
+    }
+
+    .explain {
+      margin: 0;
+      color: #40505c;
+      font-size: 0.95rem;
+    }
+
+    .paper-note {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f5f8f9;
+      color: #2f3d46;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    .paper-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-top: auto;
+      padding: 14px 16px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfc;
+    }
+
+    .paper-actions small {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .paper-actions a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 850;
+      text-decoration: none;
+    }
+
+    .paper-actions a:hover {
+      background: #2f3d46;
+    }
+
+    .reading-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .route {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(23, 32, 38, 0.05);
+      overflow: hidden;
+    }
+
+    .route h3 {
+      margin: 0;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      font-size: 1.12rem;
+    }
+
+    .route ol {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: route;
+    }
+
+    .route li {
+      counter-increment: route;
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 10px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .route li:last-child {
+      border-bottom: 0;
+    }
+
+    .route li::before {
+      content: counter(route);
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: #172026;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .route b {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .route span {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .takeaway {
+      display: grid;
+      gap: 12px;
+      padding: 20px;
+      border-radius: var(--radius);
+      background: #172026;
+      color: #f8fbfc;
+    }
+
+    .takeaway h3 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .takeaway p {
+      margin: 0;
+      color: #dbe5ea;
+    }
+
+    .takeaway ul {
+      display: grid;
+      gap: 10px;
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .takeaway li {
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+
+    .takeaway li::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin-top: 9px;
+      border-radius: 999px;
+      background: #67e8f9;
+    }
+
+    .source-band {
+      background: #f5f8f9;
+      border-top: 1px solid var(--line);
+    }
+
+    .source-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .source-list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .source-list a span {
+      color: var(--muted);
+      font-size: 0.84rem;
+      flex: 0 0 auto;
+    }
+
+    footer {
+      padding: 26px clamp(16px, 4vw, 44px);
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1020px) {
+      .intro-grid,
+      .section-title,
+      .reading-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .theme-grid,
+      .flow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow-step::after {
+        display: none;
+      }
+
+      .paper-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .intro {
+        min-height: auto;
+      }
+
+      .theme-grid,
+      .flow,
+      .paper-grid,
+      .source-list {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .stat:last-child {
+        border-bottom: 0;
+      }
+
+      .paper-card {
+        min-height: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="AI 論文導讀">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>AI 論文導讀</span>
+    </div>
+    <nav class="nav" aria-label="頁面導覽">
+      <a href="#map">總圖</a>
+      <a href="#themes">五大主題</a>
+      <a href="#papers">論文卡片</a>
+      <a href="#route">閱讀路線</a>
+      <a href="#sources">來源</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" id="map">
+      <div class="wrap intro-grid">
+        <div>
+          <div class="eyebrow"><span class="dot" aria-hidden="true"></span>arXiv cs.AI 近幾天新論文</div>
+          <h1>這批 AI 論文，其實在回答同一個問題</h1>
+          <p class="lead">當 LLM 從「聊天模型」變成會讀資料、記憶、改程式、呼叫工具、長期執行任務的 Agent，我們要怎麼讓它可靠、安全、可控、可追溯？</p>
+          <div class="meta-row" aria-label="摘要資訊">
+            <span class="pill">整理日期：2026-07-04</span>
+            <span class="pill">最新提交：2026-07-02 UTC</span>
+            <span class="pill">焦點：LLM Agent 系統</span>
+          </div>
+          <div class="thesis">
+            <strong>一句話讀懂：</strong>這不是「模型更會答題」的論文潮，而是「AI 真的開始工作以後，怎麼監督它、測試它、管住它」的研究潮。
+          </div>
+        </div>
+
+        <div class="visual-panel" aria-label="AI Agent 系統總圖">
+          <div class="visual-head">
+            <h2>AI Agent 工作系統</h2>
+            <span>從輸入到審計</span>
+          </div>
+          <svg class="system-map" viewBox="0 0 760 520" role="img" aria-labelledby="map-title map-desc">
+            <title id="map-title">AI Agent 工作系統圖</title>
+            <desc id="map-desc">圖中顯示模型讀資料、形成記憶、推理、採取行動，最後需要安全監控與治理審計。</desc>
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#61717c"></path>
+              </marker>
+              <linearGradient id="nodeA" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#2563eb"></stop>
+                <stop offset="100%" stop-color="#0f766e"></stop>
+              </linearGradient>
+            </defs>
+            <rect x="40" y="48" width="680" height="360" rx="18" fill="#ffffff" stroke="#dfe5e8"></rect>
+            <g font-family="Inter, Noto Sans TC, sans-serif">
+              <g>
+                <rect x="72" y="108" width="122" height="74" rx="10" fill="#eef6ff" stroke="#b9d2ff"></rect>
+                <text x="133" y="139" text-anchor="middle" font-size="17" font-weight="800" fill="#1d4ed8">資料</text>
+                <text x="133" y="164" text-anchor="middle" font-size="13" fill="#587083">文件、網頁、工具</text>
+              </g>
+              <g>
+                <rect x="240" y="108" width="122" height="74" rx="10" fill="#f0fdfa" stroke="#99f6e4"></rect>
+                <text x="301" y="139" text-anchor="middle" font-size="17" font-weight="800" fill="#0f766e">記憶</text>
+                <text x="301" y="164" text-anchor="middle" font-size="13" fill="#587083">上下文、檢索</text>
+              </g>
+              <g>
+                <rect x="408" y="108" width="122" height="74" rx="10" fill="#f5f3ff" stroke="#ddd6fe"></rect>
+                <text x="469" y="139" text-anchor="middle" font-size="17" font-weight="800" fill="#6d28d9">推理</text>
+                <text x="469" y="164" text-anchor="middle" font-size="13" fill="#587083">證據、解題</text>
+              </g>
+              <g>
+                <rect x="576" y="108" width="122" height="74" rx="10" fill="#fff7ed" stroke="#fed7aa"></rect>
+                <text x="637" y="139" text-anchor="middle" font-size="17" font-weight="800" fill="#b45309">行動</text>
+                <text x="637" y="164" text-anchor="middle" font-size="13" fill="#587083">改程式、呼叫 API</text>
+              </g>
+              <path d="M196 145 H236" stroke="#61717c" stroke-width="2.5" marker-end="url(#arrow)"></path>
+              <path d="M364 145 H404" stroke="#61717c" stroke-width="2.5" marker-end="url(#arrow)"></path>
+              <path d="M532 145 H572" stroke="#61717c" stroke-width="2.5" marker-end="url(#arrow)"></path>
+
+              <g>
+                <rect x="92" y="260" width="160" height="84" rx="12" fill="#fff1f2" stroke="#fecdd3"></rect>
+                <text x="172" y="291" text-anchor="middle" font-size="17" font-weight="850" fill="#be123c">安全監控</text>
+                <text x="172" y="317" text-anchor="middle" font-size="13" fill="#63555b">攻擊、越權、危險輸出</text>
+              </g>
+              <g>
+                <rect x="300" y="260" width="160" height="84" rx="12" fill="#ecfdf5" stroke="#bbf7d0"></rect>
+                <text x="380" y="291" text-anchor="middle" font-size="17" font-weight="850" fill="#15803d">評測</text>
+                <text x="380" y="317" text-anchor="middle" font-size="13" fill="#4f6357">便宜、可重複、可比較</text>
+              </g>
+              <g>
+                <rect x="508" y="260" width="160" height="84" rx="12" fill="#f0f9ff" stroke="#bae6fd"></rect>
+                <text x="588" y="291" text-anchor="middle" font-size="17" font-weight="850" fill="#0369a1">治理審計</text>
+                <text x="588" y="317" text-anchor="middle" font-size="13" fill="#51606a">來源、版本、責任</text>
+              </g>
+              <path d="M637 184 C637 230, 588 225, 588 255" fill="none" stroke="#61717c" stroke-width="2.5" marker-end="url(#arrow)"></path>
+              <path d="M469 184 C470 222, 380 225, 380 255" fill="none" stroke="#61717c" stroke-width="2.5" marker-end="url(#arrow)"></path>
+              <path d="M301 184 C283 225, 172 225, 172 255" fill="none" stroke="#61717c" stroke-width="2.5" marker-end="url(#arrow)"></path>
+            </g>
+            <rect x="162" y="418" width="436" height="54" rx="12" fill="url(#nodeA)"></rect>
+            <text x="380" y="452" text-anchor="middle" font-family="Inter, Noto Sans TC, sans-serif" font-size="18" font-weight="850" fill="#ffffff">研究焦點：可信的 AI 工作系統</text>
+          </svg>
+          <div class="stat-grid">
+            <div class="stat"><b>16</b><span>篇重點論文</span></div>
+            <div class="stat"><b>5</b><span>個研究主題</span></div>
+            <div class="stat"><b>1</b><span>條主線</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="themes">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>五大主題：先看地圖，再看論文</h2>
+          <p>每篇論文都可以放進這五格。先知道它在解哪一類問題，摘要就會好讀很多。</p>
+        </div>
+        <div class="theme-grid">
+          <article class="theme-card theme-security">
+            <div class="theme-icon" aria-hidden="true">S</div>
+            <h3>安全監控</h3>
+            <p>Agent 做事時，怎麼即時發現危險輸出、分散攻擊或 guardrail 失效。</p>
+          </article>
+          <article class="theme-card theme-memory">
+            <div class="theme-icon" aria-hidden="true">M</div>
+            <h3>長上下文與記憶</h3>
+            <p>模型不只要看得到資料，還要能用對證據，並避免個人化記憶帶偏推理。</p>
+          </article>
+          <article class="theme-card theme-eval">
+            <div class="theme-icon" aria-hidden="true">E</div>
+            <h3>Agent 評測</h3>
+            <p>完整測一次 agent 很貴，所以研究者在找便宜、穩定、可重複的評估方式。</p>
+          </article>
+          <article class="theme-card theme-reason">
+            <div class="theme-icon" aria-hidden="true">R</div>
+            <h3>推理與解題</h3>
+            <p>讓神經模型、符號求解器、證據記憶彼此配合，提升複雜問題處理能力。</p>
+          </article>
+          <article class="theme-card theme-gov">
+            <div class="theme-icon" aria-hidden="true">G</div>
+            <h3>治理與審計</h3>
+            <p>當 agent 用外部知識與工具時，必須知道資料來源、版本、權限和責任鏈。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-band" aria-labelledby="flow-title">
+      <div class="wrap">
+        <div class="section-title">
+          <h2 id="flow-title">把 Agent 想成一條工作線</h2>
+          <p>這樣讀論文最直覺：每篇都在修補這條工作線上的某個薄弱點。</p>
+        </div>
+        <div class="flow">
+          <div class="flow-step">
+            <b>01</b>
+            <h3>接收任務</h3>
+            <p>使用者給目標，Agent 開始找資料、理解限制。</p>
+          </div>
+          <div class="flow-step">
+            <b>02</b>
+            <h3>整理證據</h3>
+            <p>長上下文、RAG、記憶系統決定它會看到什麼。</p>
+          </div>
+          <div class="flow-step">
+            <b>03</b>
+            <h3>推理規劃</h3>
+            <p>模型分解問題，必要時結合 symbolic solver 或 verifier。</p>
+          </div>
+          <div class="flow-step">
+            <b>04</b>
+            <h3>採取行動</h3>
+            <p>改程式、呼叫工具、操作環境，風險也在這裡放大。</p>
+          </div>
+          <div class="flow-step">
+            <b>05</b>
+            <h3>監控追溯</h3>
+            <p>安全測試、guardrail、審計紀錄決定能不能放心部署。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="papers">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>論文卡片：每篇只抓三件事</h2>
+          <p>它在解什麼、方法像什麼、為什麼值得看。</p>
+        </div>
+        <div class="filters" role="group" aria-label="依主題篩選論文">
+          <button class="filter-btn is-active" type="button" data-filter="全部">全部</button>
+          <button class="filter-btn" type="button" data-filter="安全監控">安全監控</button>
+          <button class="filter-btn" type="button" data-filter="長上下文與記憶">長上下文與記憶</button>
+          <button class="filter-btn" type="button" data-filter="Agent 評測">Agent 評測</button>
+          <button class="filter-btn" type="button" data-filter="推理與解題">推理與解題</button>
+          <button class="filter-btn" type="button" data-filter="治理與審計">治理與審計</button>
+        </div>
+        <div class="paper-grid" id="paperGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="route" class="guide-band">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>如果只想先讀 5 篇</h2>
+          <p>這條路線會先建立整體感，再進入技術細節。</p>
+        </div>
+        <div class="reading-grid">
+          <div class="route">
+            <h3>推薦閱讀順序</h3>
+            <ol>
+              <li><div><b>Distributed Attacks</b><span>先理解長期 coding agent 的新攻擊面。</span></div></li>
+              <li><div><b>ReContext</b><span>看模型如何把長上下文裡的證據重新拿回來用。</span></div></li>
+              <li><div><b>DRIFTLENS</b><span>理解個人化記憶如何改變推理路徑。</span></div></li>
+              <li><div><b>ContextNest</b><span>把 RAG 從檢索問題推進到治理問題。</span></div></li>
+              <li><div><b>Safety Testing Agents</b><span>最後看如何把 agent 安全測試做成可執行流程。</span></div></li>
+            </ol>
+          </div>
+          <aside class="takeaway">
+            <h3>讀完應該帶走的觀念</h3>
+            <p>未來的 AI 競爭不只在模型參數，也在整個工作系統是否可控。</p>
+            <ul>
+              <li>長上下文不是萬靈丹：模型可能看得到但用不到。</li>
+              <li>安全不是單次審查：攻擊可能跨任務、跨 PR、跨時間發生。</li>
+              <li>記憶會改變個性與推理：個人化需要可測量的邊界。</li>
+              <li>評測要接近真實工作：只看 benchmark 平均分會漏掉系統風險。</li>
+              <li>治理層會變重要：來源、版本、權限、可追溯性都會成為產品能力。</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="source-band" id="sources">
+      <div class="wrap">
+        <div class="section-title">
+          <h2>來源與原文</h2>
+          <p>卡片是導讀，不取代原文。需要細節時請回到 arXiv PDF 或 HTML。</p>
+        </div>
+        <ul class="source-list" id="sourceList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>整理：AI 論文導讀，2026-07-04</span>
+      <span>資料來源：arXiv cs.AI recent 與各論文頁面</span>
+    </div>
+  </footer>
+
+  <script>
+    const papers = [
+      {
+        title: "Distributed Attacks in Persistent-State AI Control",
+        theme: "安全監控",
+        id: "2607.02514",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02514",
+        problem: "AI coding agent 會連續改程式，攻擊也可能分散在多次 PR 裡。",
+        method: "把 agent 放進持久 codebase 的多輪開發情境，觀察監控器能否抓出跨時間攻擊。",
+        why: "提醒我們：審查單一 PR 不夠，長期 agent 需要跨任務追蹤。"
+      },
+      {
+        title: "Online Safety Monitoring for LLMs",
+        theme: "安全監控",
+        id: "2607.02510",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02510",
+        problem: "LLM 已上線時，怎麼知道它是否正在偏向不安全輸出？",
+        method: "用外部 verifier 的訊號，透過風險校準 threshold 觸發警報。",
+        why: "它證明簡單、校準好的監控方法可能比複雜架構更容易部署。"
+      },
+      {
+        title: "kNNGuard",
+        theme: "安全監控",
+        id: "2607.02072",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02072",
+        problem: "不同產品場景需要不同 guardrail，但微調分類器成本高又不一定泛化。",
+        method: "用少量 safe/unsafe 範例，在 LLM hidden activation 空間做 kNN 判斷。",
+        why: "可以快速換 domain，像換一組範例庫，而不是重訓模型。"
+      },
+      {
+        title: "Safety Testing LLM Agents at Scale",
+        theme: "安全監控",
+        id: "2607.01793",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.01793",
+        problem: "Agent 安全測試常靠專家手寫規則，跟不上新工具與新攻擊。",
+        method: "Vera 自動整理風險 taxonomy、組合測試案例，並用 sandbox 與 evidence verifier 判斷結果。",
+        why: "它把 agent 安全測試推向工程化：可執行、可擴充、可回歸。"
+      },
+      {
+        title: "ReContext",
+        theme: "長上下文與記憶",
+        id: "2607.02509",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02509",
+        problem: "模型有長上下文，不代表它真的會用到關鍵證據。",
+        method: "利用模型內部 relevance signal 挑出證據，回答前重新 replay。",
+        why: "它把長文問答的瓶頸從窗口大小，轉成證據組織能力。"
+      },
+      {
+        title: "DRIFTLENS",
+        theme: "長上下文與記憶",
+        id: "2607.02374",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02374",
+        problem: "個人化記憶可能不只改變回答，也改變模型的推理路線。",
+        method: "比較有記憶與無記憶時的 reasoning step，量化價值類別的漂移。",
+        why: "它讓 personalization 風險變得可討論、可測量。"
+      },
+      {
+        title: "A Hippocampus for Linear Attention",
+        theme: "長上下文與記憶",
+        id: "2607.02303",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02303",
+        problem: "Linear attention 和 state-space 模型省記憶，但容易忘掉早期精確資訊。",
+        method: "保留壓縮狀態，再加入 bounded exact KV cache，像補一個精確記憶層。",
+        why: "它在效率與精確記憶之間找折衷，對長上下文模型很關鍵。"
+      },
+      {
+        title: "AgenticSTS",
+        theme: "長上下文與記憶",
+        id: "2607.02255",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02255",
+        problem: "長期 agent 的記憶通常越堆越亂，很難知道哪層記憶真的有用。",
+        method: "用 bounded-memory contract 和 typed retrieval 建立長期任務測試床。",
+        why: "它讓 memory design 從直覺設計變成可隔離比較的研究問題。"
+      },
+      {
+        title: "PACE",
+        theme: "Agent 評測",
+        id: "2607.02032",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02032",
+        problem: "完整跑 agent benchmark 太貴，模型選型與回歸測試很慢。",
+        method: "用小型 atomic capability tests 預測大型 agent benchmark 表現。",
+        why: "它像 agent 能力的快速體檢，適合產品開發中的模型比較。"
+      },
+      {
+        title: "EvoPolicyGym",
+        theme: "Agent 評測",
+        id: "2607.02440",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02440",
+        problem: "我們常看 agent 最終分數，卻少看它如何根據 feedback 改進策略。",
+        method: "建立互動環境，讓 agent 在固定預算內反覆修改 executable policy。",
+        why: "它關心的是自我改進能力，而不是一次性解題表現。"
+      },
+      {
+        title: "TestEvo-Bench",
+        theme: "Agent 評測",
+        id: "2607.02469",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02469",
+        problem: "程式碼變了，測試也該跟著變；現有 benchmark 常把兩者拆開。",
+        method: "從真實 repo 挖出 code-test co-evolution 任務，檢查測試是否可執行且語義相關。",
+        why: "它貼近 coding agent 在真實開發中的責任。"
+      },
+      {
+        title: "G-RRM",
+        theme: "推理與解題",
+        id: "2607.02491",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02491",
+        problem: "神經模型直覺強，但不能保證解答全域正確。",
+        method: "用 recurrent reasoning model 引導 symbolic solver 搜尋解。",
+        why: "這是務實的 neuro-symbolic 路線：神經網路給方向，符號求解器給保證。"
+      },
+      {
+        title: "Evidence-State Rewards",
+        theme: "推理與解題",
+        id: "2607.02073",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02073",
+        problem: "長上下文 RL 只獎勵最後答案，容易忽略中間如何整理證據。",
+        method: "把 evidence memory 當成狀態，獎勵每一步對證據狀態的改善。",
+        why: "它把模型的閱讀過程納入訓練信號，而不是只看最後對不對。"
+      },
+      {
+        title: "ContextNest",
+        theme: "治理與審計",
+        id: "2607.02116",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02116",
+        problem: "RAG 會找資料，但不一定能證明資料版本、來源、完整性。",
+        method: "提出 context governance 規格，管理 AI 可讀知識庫的 provenance 與版本。",
+        why: "企業 agent 真正上線後，追溯能力會跟回答品質一樣重要。"
+      },
+      {
+        title: "Steerability via Constraints",
+        theme: "治理與審計",
+        id: "2607.02389",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02389",
+        problem: "只靠人類 reviewer 或更聰明的小模型，很難監督強 coding agent。",
+        method: "用 access control、network policy、coding convention 等工程約束限制 agent。",
+        why: "它把 agent oversight 拉回軟體工程基本功：權限、規範、工具鏈。"
+      },
+      {
+        title: "Grounded Autonomous Research",
+        theme: "治理與審計",
+        id: "2607.02329",
+        date: "2026-07-02",
+        link: "https://arxiv.org/abs/2607.02329",
+        problem: "AI scientist 容易寫出看似合理但不可驗證的研究結果。",
+        method: "從大型論文語料到 manuscript，加入文獻 grounding、checkpoint、review 與 evidence tracking。",
+        why: "它讓 autonomous research 不只是 demo，而是可審核的研究流程。"
+      }
+    ];
+
+    const grid = document.querySelector("#paperGrid");
+    const sourceList = document.querySelector("#sourceList");
+    const buttons = Array.from(document.querySelectorAll(".filter-btn"));
+
+    function renderPapers(filter = "全部") {
+      const visible = filter === "全部" ? papers : papers.filter((paper) => paper.theme === filter);
+      grid.innerHTML = visible.map((paper) => `
+        <article class="paper-card" data-theme="${paper.theme}">
+          <div class="paper-top">
+            <div class="paper-badge">${paper.theme}</div>
+            <h3>${paper.title}</h3>
+          </div>
+          <div class="paper-body">
+            <p class="explain"><strong>問題：</strong>${paper.problem}</p>
+            <p class="explain"><strong>方法：</strong>${paper.method}</p>
+            <p class="paper-note"><strong>為什麼值得看：</strong>${paper.why}</p>
+          </div>
+          <div class="paper-actions">
+            <small>arXiv:${paper.id} · ${paper.date}</small>
+            <a href="${paper.link}" target="_blank" rel="noreferrer">看原文</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderSources() {
+      sourceList.innerHTML = papers.map((paper) => `
+        <li>
+          <a href="${paper.link}" target="_blank" rel="noreferrer">
+            ${paper.title}
+            <span>${paper.id}</span>
+          </a>
+        </li>
+      `).join("");
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((item) => item.classList.remove("is-active"));
+        button.classList.add("is-active");
+        renderPapers(button.dataset.filter);
+      });
+    });
+
+    renderPapers();
+    renderSources();
+  </script>
+</body>
+</html>
